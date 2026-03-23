@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TAAS — T-Systems Automation & AI Services</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --magenta: #E20074;
+    --magenta-dark: #b5005c;
+    --magenta-glow: rgba(226,0,116,0.12);
+    --magenta-soft: rgba(226,0,116,0.07);
+    --bg: #f0f4f8;
+    --surface: #ffffff;
+    --surface2: #f5f7fa;
+    --surface3: #eaeff5;
+    --border: rgba(0,0,0,0.08);
+    --border-active: rgba(226,0,116,0.35);
+    --text: #1a2332;
+    --text-muted: #5a6a7e;
+    --text-dim: #9aabb8;
+    --green: #00875a;
+    --yellow: #b86e00;
+    --blue: #0050b3;
+    --red: #c0392b;
+    --purple: #6b46c1;
+    --teal: #0e7490;
+    --orange: #c2410c;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; overflow-x:hidden; }
+
+  /* ── SIDEBAR ── */
+  .sidebar { position:fixed; left:0; top:0; bottom:0; width:228px; background:#fff; border-right:1px solid rgba(0,0,0,0.09); display:flex; flex-direction:column; z-index:100; box-shadow:2px 0 12px rgba(0,0,0,0.05); overflow-y:auto; }
+  .logo { padding:22px 20px 18px; border-bottom:1px solid var(--border); }
+  .logo-mark { font-family:'Syne',sans-serif; font-weight:800; font-size:22px; color:var(--magenta); letter-spacing:-0.5px; }
+  .logo-sub { font-size:9.5px; color:var(--text-muted); letter-spacing:1.4px; text-transform:uppercase; margin-top:2px; font-family:'DM Mono',monospace; line-height:1.5; }
+  .logo-hackfest { display:inline-flex; align-items:center; gap:5px; margin-top:8px; background:linear-gradient(90deg,rgba(226,0,116,0.1),rgba(0,80,179,0.08)); border:1px solid rgba(226,0,116,0.2); border-radius:6px; padding:4px 8px; font-size:9px; font-family:'DM Mono',monospace; color:var(--text-muted); }
+  .nav { flex:1; padding:12px 10px; display:flex; flex-direction:column; gap:2px; }
+  .nav-item { display:flex; align-items:center; gap:10px; padding:9px 10px; border-radius:7px; cursor:pointer; font-size:12.5px; font-weight:500; color:var(--text-muted); transition:all 0.18s; border:1px solid transparent; }
+  .nav-item:hover { background:var(--surface2); color:var(--text); }
+  .nav-item.active { background:var(--magenta-soft); color:var(--magenta); border-color:var(--border-active); }
+  .nav-icon { font-size:15px; width:18px; text-align:center; flex-shrink:0; }
+  .nav-section { font-size:9.5px; color:var(--text-dim); letter-spacing:1.5px; text-transform:uppercase; padding:10px 10px 3px; font-family:'DM Mono',monospace; }
+  .nav-badge { margin-left:auto; background:var(--magenta); color:#fff; font-size:9px; padding:1px 6px; border-radius:10px; font-family:'DM Mono',monospace; }
+  .nav-badge.blue { background:var(--blue); }
+  .nav-badge.yellow { background:var(--yellow); }
+  .sidebar-footer { padding:14px 16px; border-top:1px solid var(--border); font-size:10.5px; color:var(--text-muted); font-family:'DM Mono',monospace; background:var(--surface2); }
+  .status-dot { display:inline-block; width:6px; height:6px; border-radius:50%; background:var(--green); margin-right:5px; animation:pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1}50%{opacity:0.4} }
+
+  /* ── MAIN ── */
+  .main { margin-left:228px; min-height:100vh; display:flex; flex-direction:column; }
+  .topbar { height:58px; background:#fff; border-bottom:1px solid rgba(0,0,0,0.08); display:flex; align-items:center; justify-content:space-between; padding:0 26px; position:sticky; top:0; z-index:50; box-shadow:0 1px 8px rgba(0,0,0,0.06); }
+  .page-title { font-family:'Syne',sans-serif; font-weight:700; font-size:15px; color:var(--text); }
+  .topbar-right { display:flex; align-items:center; gap:12px; }
+  .badge { border:1px solid; font-size:10px; padding:3px 9px; border-radius:20px; font-family:'DM Mono',monospace; font-weight:500; }
+  .badge-magenta { background:var(--magenta-soft); border-color:var(--border-active); color:var(--magenta); }
+  .badge-green { background:rgba(0,135,90,0.08); border-color:rgba(0,135,90,0.3); color:var(--green); }
+  .badge-blue { background:rgba(0,80,179,0.08); border-color:rgba(0,80,179,0.25); color:var(--blue); }
+  .badge-purple { background:rgba(107,70,193,0.08); border-color:rgba(107,70,193,0.25); color:var(--purple); }
+  .avatar { width:30px; height:30px; background:var(--magenta); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:11px; font-weight:700; color:#fff; font-family:'Syne',sans-serif; }
+  .content { flex:1; padding:24px; }
+
+  /* ── SEARCH HERO ── */
+  .search-hero { background:linear-gradient(135deg,#E20074 0%,#c0005f 55%,#8b0040 100%); border-radius:16px; padding:30px; margin-bottom:22px; position:relative; overflow:hidden; box-shadow:0 8px 32px rgba(226,0,116,0.28); }
+  .search-hero::before { content:''; position:absolute; top:-60px; right:-60px; width:220px; height:220px; background:radial-gradient(circle,rgba(255,255,255,0.08) 0%,transparent 70%); pointer-events:none; }
+  .search-hero::after { content:''; position:absolute; bottom:-40px; left:30%; width:160px; height:160px; background:radial-gradient(circle,rgba(255,255,255,0.05) 0%,transparent 70%); pointer-events:none; }
+  .search-hero-label { font-family:'DM Mono',monospace; font-size:10.5px; color:rgba(255,255,255,0.8); letter-spacing:2px; text-transform:uppercase; margin-bottom:10px; }
+  .search-hero-title { font-family:'Syne',sans-serif; font-size:24px; font-weight:800; color:#fff; margin-bottom:18px; line-height:1.2; }
+  .search-hero-title span { color:rgba(255,255,255,0.72); }
+  .search-bar { display:flex; gap:10px; position:relative; }
+  .search-input { flex:1; background:rgba(255,255,255,0.95); border:1.5px solid rgba(255,255,255,0.5); border-radius:10px; padding:13px 17px; font-size:13.5px; color:#1a2332; font-family:'DM Sans',sans-serif; outline:none; transition:all 0.2s; }
+  .search-input:focus { border-color:#fff; box-shadow:0 0 0 3px rgba(255,255,255,0.3); }
+  .search-input::placeholder { color:#9aabb8; }
+  .search-btn { background:rgba(255,255,255,0.18); border:1.5px solid rgba(255,255,255,0.5); border-radius:10px; padding:13px 22px; color:#fff; font-size:13px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; display:flex; align-items:center; gap:8px; white-space:nowrap; backdrop-filter:blur(6px); }
+  .search-btn:hover { background:rgba(255,255,255,0.28); }
+  .search-tags { display:flex; gap:7px; margin-top:12px; flex-wrap:wrap; }
+  .search-tag { background:rgba(255,255,255,0.16); border:1px solid rgba(255,255,255,0.3); color:rgba(255,255,255,0.88); font-size:10.5px; padding:4px 11px; border-radius:20px; cursor:pointer; font-family:'DM Mono',monospace; transition:all 0.2s; }
+  .search-tag:hover { background:rgba(255,255,255,0.3); color:#fff; }
+
+  /* ── AI RESULT ── */
+  .ai-result { background:var(--surface2); border:1px solid var(--border-active); border-radius:12px; padding:20px; margin-bottom:22px; display:none; animation:slideIn 0.3s ease; }
+  .ai-result.visible { display:block; }
+  @keyframes slideIn { from{opacity:0;transform:translateY(-8px)} to{opacity:1;transform:translateY(0)} }
+  .ai-result-header { display:flex; align-items:center; gap:10px; margin-bottom:12px; }
+  .ai-chip { background:var(--magenta); color:#fff; font-size:10px; padding:3px 10px; border-radius:20px; font-family:'DM Mono',monospace; font-weight:500; letter-spacing:1px; }
+  .ai-result-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:var(--text); }
+  .ai-result-body { font-size:12.5px; color:var(--text-muted); line-height:1.7; margin-bottom:14px; }
+  .ai-result-steps { background:var(--bg); border-radius:8px; padding:14px; font-family:'DM Mono',monospace; font-size:11.5px; color:var(--text-muted); line-height:2; margin-bottom:14px; }
+  .ai-actions { display:flex; gap:10px; }
+
+  /* ── STAT CARDS ── */
+  .grid-2 { display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-bottom:22px; }
+  .grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px; margin-bottom:22px; }
+  .grid-4 { display:grid; grid-template-columns:repeat(4,1fr); gap:14px; margin-bottom:22px; }
+  .stat-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:18px; transition:all 0.2s; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+  .stat-card:hover { border-color:rgba(226,0,116,0.22); box-shadow:0 4px 16px rgba(0,0,0,0.09); transform:translateY(-2px); }
+  .stat-label { font-size:10.5px; color:var(--text-muted); text-transform:uppercase; letter-spacing:1px; font-family:'DM Mono',monospace; margin-bottom:7px; }
+  .stat-value { font-family:'Syne',sans-serif; font-size:26px; font-weight:800; color:var(--text); line-height:1; margin-bottom:4px; }
+  .stat-value.magenta{color:var(--magenta);} .stat-value.green{color:var(--green);} .stat-value.yellow{color:var(--yellow);} .stat-value.blue{color:var(--blue);} .stat-value.purple{color:var(--purple);}
+  .stat-sub { font-size:10.5px; color:var(--text-dim); }
+
+  /* ── SECTION HEADER ── */
+  .section-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .section-title { font-family:'Syne',sans-serif; font-weight:700; font-size:14px; color:var(--text); }
+  .section-link { font-size:11px; color:var(--magenta); cursor:pointer; font-family:'DM Mono',monospace; text-decoration:none; }
+
+  /* ── AUTOMATION CARDS ── */
+  .auto-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; cursor:pointer; transition:all 0.2s; position:relative; overflow:hidden; }
+  .auto-card::before { content:''; position:absolute; bottom:0; left:0; right:0; height:2px; background:var(--magenta); transform:scaleX(0); transition:transform 0.2s; }
+  .auto-card:hover { border-color:rgba(226,0,116,0.28); transform:translateY(-2px); }
+  .auto-card:hover::before { transform:scaleX(1); }
+  .auto-card-icon { font-size:20px; margin-bottom:8px; }
+  .auto-card-name { font-family:'Syne',sans-serif; font-weight:700; font-size:12.5px; color:var(--text); margin-bottom:5px; }
+  .auto-card-desc { font-size:11px; color:var(--text-muted); line-height:1.5; margin-bottom:11px; }
+  .auto-card-footer { display:flex; align-items:center; justify-content:space-between; }
+  .mw-tag { font-size:9.5px; background:var(--surface3); color:var(--text-dim); padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; }
+  .run-btn { background:var(--magenta-soft); border:1px solid var(--border-active); color:var(--magenta); font-size:10.5px; padding:4px 11px; border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:600; transition:all 0.2s; }
+  .run-btn:hover { background:var(--magenta); color:#fff; }
+
+  /* ── STATUS / TICKET CARDS ── */
+  .status-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+  .status-header { padding:14px 18px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; background:var(--surface2); }
+  .status-list { padding:6px 0; }
+  .status-item { display:flex; align-items:center; gap:12px; padding:11px 18px; border-bottom:1px solid var(--border); transition:background 0.14s; }
+  .status-item:last-child { border-bottom:none; }
+  .status-item:hover { background:var(--surface2); }
+  .status-indicator { width:7px; height:7px; border-radius:50%; flex-shrink:0; }
+  .status-indicator.running { background:var(--yellow); animation:pulse 1.5s infinite; }
+  .status-indicator.success { background:var(--green); }
+  .status-indicator.failed { background:var(--red); }
+  .status-indicator.pending { background:var(--text-dim); }
+  .status-indicator.warning { background:var(--orange); animation:pulse 1.5s infinite; }
+  .status-info { flex:1; }
+  .status-name { font-size:12.5px; font-weight:500; color:var(--text); margin-bottom:2px; }
+  .status-meta { font-size:10.5px; color:var(--text-dim); font-family:'DM Mono',monospace; }
+  .status-badge { font-size:9.5px; padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; font-weight:500; white-space:nowrap; }
+  .status-badge.running { background:rgba(184,110,0,0.12); color:var(--yellow); }
+  .status-badge.success { background:rgba(0,135,90,0.1); color:var(--green); }
+  .status-badge.failed { background:rgba(192,57,43,0.1); color:var(--red); }
+  .status-badge.pending { background:var(--surface3); color:var(--text-dim); }
+  .status-badge.warning { background:rgba(194,65,12,0.1); color:var(--orange); }
+  .status-badge.info { background:rgba(0,80,179,0.08); color:var(--blue); }
+
+  /* ── TICKET PANEL ── */
+  .ticket-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .ticket-item { display:flex; align-items:flex-start; gap:12px; padding:13px 18px; border-bottom:1px solid var(--border); transition:background 0.14s; cursor:pointer; }
+  .ticket-item:last-child { border-bottom:none; }
+  .ticket-item:hover { background:var(--surface2); }
+  .ticket-icon { font-size:17px; margin-top:1px; }
+  .ticket-body { flex:1; }
+  .ticket-title { font-size:12.5px; font-weight:500; color:var(--text); margin-bottom:3px; }
+  .ticket-sub { font-size:10.5px; color:var(--text-dim); font-family:'DM Mono',monospace; }
+  .ticket-right { text-align:right; }
+  .ticket-status { font-size:9.5px; padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; font-weight:500; margin-bottom:3px; display:inline-block; }
+  .ticket-status.auto { background:rgba(0,135,90,0.1); color:var(--green); }
+  .ticket-status.open { background:rgba(0,80,179,0.08); color:var(--blue); }
+  .ticket-status.pending { background:rgba(184,110,0,0.1); color:var(--yellow); }
+  .ticket-time { font-size:9.5px; color:var(--text-dim); font-family:'DM Mono',monospace; }
+
+  /* ── BUTTONS ── */
+  .btn-primary { background:var(--magenta); border:none; border-radius:8px; padding:9px 18px; color:#fff; font-size:12.5px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; display:inline-flex; align-items:center; gap:7px; }
+  .btn-primary:hover { background:var(--magenta-dark); transform:translateY(-1px); }
+  .btn-secondary { background:transparent; border:1px solid var(--border); border-radius:8px; padding:9px 18px; color:var(--text-muted); font-size:12.5px; font-weight:500; cursor:pointer; font-family:'DM Sans',sans-serif; transition:all 0.2s; }
+  .btn-secondary:hover { border-color:var(--text-muted); color:var(--text); }
+  .btn-sm { padding:6px 12px; font-size:11px; }
+
+  /* ── MODAL ── */
+  .modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.45); z-index:1000; display:none; align-items:center; justify-content:center; backdrop-filter:blur(4px); }
+  .modal-overlay.open { display:flex; }
+  .modal { background:#fff; border:1px solid rgba(0,0,0,0.1); border-radius:16px; padding:26px; width:500px; max-width:90vw; animation:modalIn 0.25s ease; box-shadow:0 20px 60px rgba(0,0,0,0.15); max-height:90vh; overflow-y:auto; }
+  @keyframes modalIn { from{opacity:0;transform:scale(0.95) translateY(8px)} to{opacity:1;transform:scale(1) translateY(0)} }
+  .modal-title { font-family:'Syne',sans-serif; font-weight:700; font-size:17px; color:var(--text); margin-bottom:5px; }
+  .modal-sub { font-size:12px; color:var(--text-muted); margin-bottom:18px; }
+  .terminal { background:#1a2332; border-radius:8px; padding:14px; font-family:'DM Mono',monospace; font-size:11px; color:#00d4aa; line-height:1.9; margin-bottom:18px; min-height:120px; border:1px solid rgba(0,0,0,0.1); }
+  .progress-bar { height:3px; background:var(--surface3); border-radius:4px; overflow:hidden; margin-bottom:18px; }
+  .progress-fill { height:100%; background:var(--magenta); border-radius:4px; width:0%; transition:width 0.5s ease; }
+  .modal-actions { display:flex; justify-content:flex-end; gap:10px; }
+
+  /* ── GITOPS FLOW ── */
+  .gitops-flow { background:#fff; border:1px solid var(--border); border-radius:12px; padding:20px; margin-bottom:22px; box-shadow:0 2px 8px rgba(0,0,0,0.04); }
+  .flow-steps { display:flex; align-items:center; margin-top:16px; overflow-x:auto; }
+  .flow-step { display:flex; flex-direction:column; align-items:center; flex:1; min-width:90px; }
+  .flow-node { width:44px; height:44px; border-radius:10px; background:var(--surface2); border:2px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:18px; margin-bottom:7px; transition:all 0.3s; }
+  .flow-node.active { border-color:var(--magenta); background:var(--magenta-soft); box-shadow:0 0 14px rgba(226,0,116,0.22); }
+  .flow-node.done { border-color:var(--green); background:rgba(0,135,90,0.08); }
+  .flow-label { font-size:9.5px; color:var(--text-muted); text-align:center; font-family:'DM Mono',monospace; line-height:1.4; }
+  .flow-arrow { color:var(--text-dim); font-size:16px; flex-shrink:0; margin:0 2px; padding-bottom:20px; }
+
+  /* ── ALERT BANNER ── */
+  .alert-banner { background:#fffbf0; border:1px solid rgba(184,110,0,0.22); border-left:4px solid var(--yellow); border-radius:10px; padding:13px 16px; display:flex; align-items:center; gap:12px; margin-bottom:18px; animation:alertPulse 3s infinite; }
+  @keyframes alertPulse { 0%,100%{border-left-color:rgba(184,110,0,0.6)}50%{border-left-color:var(--yellow)} }
+  .alert-icon { font-size:19px; }
+  .alert-text { flex:1; }
+  .alert-title { font-size:12.5px; font-weight:600; color:var(--yellow); margin-bottom:2px; }
+  .alert-sub { font-size:10.5px; color:var(--text-muted); font-family:'DM Mono',monospace; }
+  .alert-btn { background:rgba(184,110,0,0.1); border:1px solid rgba(184,110,0,0.35); color:var(--yellow); font-size:11px; padding:5px 12px; border-radius:6px; cursor:pointer; font-family:'DM Sans',sans-serif; font-weight:600; transition:all 0.2s; white-space:nowrap; }
+  .alert-btn:hover { background:rgba(184,110,0,0.2); }
+
+  /* ── TOAST ── */
+  .toast { position:fixed; bottom:22px; right:22px; background:#fff; border:1px solid rgba(0,135,90,0.25); border-left:4px solid #00875a; border-radius:10px; padding:13px 18px; display:flex; align-items:center; gap:11px; font-size:12.5px; color:#1a2332; z-index:2000; transform:translateY(80px); opacity:0; transition:all 0.3s ease; max-width:320px; box-shadow:0 8px 24px rgba(0,0,0,0.12); }
+  .toast.show { transform:translateY(0); opacity:1; }
+
+  /* ── PILL TABS ── */
+  .pill-tabs { display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap; }
+  .pill-tab { padding:6px 14px; border-radius:20px; font-size:11.5px; font-weight:500; cursor:pointer; border:1px solid var(--border); background:var(--surface); color:var(--text-muted); font-family:'DM Sans',sans-serif; transition:all 0.18s; }
+  .pill-tab:hover { border-color:var(--magenta); color:var(--magenta); }
+  .pill-tab.active { background:var(--magenta); color:#fff; border-color:var(--magenta); }
+
+  /* ── RISK / SEVERITY BADGES ── */
+  .sev-critical { background:rgba(192,57,43,0.1); color:var(--red); border:1px solid rgba(192,57,43,0.2); font-size:9.5px; padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; }
+  .sev-high { background:rgba(194,65,12,0.1); color:var(--orange); border:1px solid rgba(194,65,12,0.2); font-size:9.5px; padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; }
+  .sev-medium { background:rgba(184,110,0,0.1); color:var(--yellow); border:1px solid rgba(184,110,0,0.2); font-size:9.5px; padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; }
+  .sev-low { background:rgba(0,135,90,0.08); color:var(--green); border:1px solid rgba(0,135,90,0.2); font-size:9.5px; padding:2px 7px; border-radius:4px; font-family:'DM Mono',monospace; }
+
+  /* ── IBM TOOL TAGS ── */
+  .tool-tag { font-size:9px; padding:2px 6px; border-radius:3px; font-family:'DM Mono',monospace; font-weight:500; margin-right:4px; }
+  .tool-watsonx { background:rgba(226,0,116,0.08); color:var(--magenta); border:1px solid rgba(226,0,116,0.2); }
+  .tool-instana { background:rgba(0,80,179,0.07); color:var(--blue); border:1px solid rgba(0,80,179,0.18); }
+  .tool-turbonomic { background:rgba(107,70,193,0.07); color:var(--purple); border:1px solid rgba(107,70,193,0.18); }
+  .tool-concert { background:rgba(14,116,144,0.07); color:var(--teal); border:1px solid rgba(14,116,144,0.18); }
+
+  /* ── COST CHART BARS ── */
+  .cost-bar-wrap { display:flex; align-items:center; gap:10px; padding:8px 0; border-bottom:1px solid var(--border); }
+  .cost-bar-label { font-size:11.5px; color:var(--text-muted); width:130px; flex-shrink:0; }
+  .cost-bar-track { flex:1; height:8px; background:var(--surface3); border-radius:4px; overflow:hidden; }
+  .cost-bar-fill { height:100%; border-radius:4px; transition:width 1s ease; }
+  .cost-bar-value { font-size:11px; font-family:'DM Mono',monospace; color:var(--text); width:60px; text-align:right; flex-shrink:0; }
+
+  /* ── CHATBOT ── */
+  .chatbot-messages { height:260px; overflow-y:auto; padding:14px; display:flex; flex-direction:column; gap:10px; }
+  .chat-msg { max-width:85%; padding:10px 13px; border-radius:10px; font-size:12px; line-height:1.6; }
+  .chat-msg.bot { background:var(--surface2); color:var(--text); border-radius:2px 10px 10px 10px; align-self:flex-start; border:1px solid var(--border); }
+  .chat-msg.user { background:var(--magenta); color:#fff; border-radius:10px 2px 10px 10px; align-self:flex-end; }
+  .chat-input-row { display:flex; gap:8px; padding:12px 14px; border-top:1px solid var(--border); }
+  .chat-input { flex:1; background:var(--surface2); border:1px solid var(--border); border-radius:8px; padding:9px 13px; font-size:12.5px; color:var(--text); font-family:'DM Sans',sans-serif; outline:none; }
+  .chat-input:focus { border-color:var(--border-active); }
+  .chat-send-btn { background:var(--magenta); border:none; border-radius:8px; padding:9px 16px; color:#fff; font-size:12px; font-weight:600; cursor:pointer; font-family:'DM Sans',sans-serif; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width:4px; height:4px; }
+  ::-webkit-scrollbar-track { background:#f0f4f8; }
+  ::-webkit-scrollbar-thumb { background:#c0cdd8; border-radius:4px; }
+
+  select { background:var(--surface2); border:1px solid var(--border); color:var(--text); padding:7px 12px; border-radius:8px; font-size:11.5px; font-family:'DM Mono',monospace; cursor:pointer; outline:none; }
+
+  /* ── INFO CARDS ── */
+  .info-card { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:16px; }
+  .info-card-header { display:flex; align-items:center; gap:9px; margin-bottom:12px; }
+  .info-card-icon { width:32px; height:32px; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:16px; flex-shrink:0; }
+
+  .page-hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="logo">
+    <div class="logo-mark">TAAS</div>
+    <div class="logo-sub">T-Systems Automation & AI Services</div>
+    <div class="logo-hackfest">🏆 IBM × T-Systems Hackfest 2025</div>
+  </div>
+  <nav class="nav">
+    <div class="nav-section">Core</div>
+    <div class="nav-item active" onclick="showPage('dashboard')"><span class="nav-icon">⚡</span> Dashboard</div>
+    <div class="nav-item" onclick="showPage('catalog')"><span class="nav-icon">📦</span> Automation Catalog</div>
+    <div class="nav-item" onclick="showPage('tickets')"><span class="nav-icon">🎫</span> Incident Management<span class="nav-badge">4</span></div>
+
+    <div class="nav-section">Intelligence</div>
+    <div class="nav-item" onclick="showPage('gitops')"><span class="nav-icon">🔄</span> GitOps Flow</div>
+    <div class="nav-item" onclick="showPage('monitoring')"><span class="nav-icon">📊</span> Live Monitoring</div>
+    <div class="nav-item" onclick="showPage('chatbot')"><span class="nav-icon">🤖</span> AI Runbook Chat</div>
+
+    <div class="nav-section">Governance</div>
+    <div class="nav-item" onclick="showPage('secrets')"><span class="nav-icon">🔐</span> Secrets & Certs<span class="nav-badge yellow">2</span></div>
+    <div class="nav-item" onclick="showPage('finops')"><span class="nav-icon">💰</span> FinOps & CostOps</div>
+    <div class="nav-item" onclick="showPage('security')"><span class="nav-icon">🛡️</span> Security & Vulns<span class="nav-badge" style="background:var(--red)">5</span></div>
+    <div class="nav-item" onclick="showPage('patch')"><span class="nav-icon">🩹</span> Patch Management</div>
+
+    <div class="nav-section">System</div>
+    <div class="nav-item" onclick="showPage('cicd')"><span class="nav-icon">⚙️</span> CI/CD Pipelines</div>
+    <div class="nav-item" onclick="showPage('audit')"><span class="nav-icon">📋</span> Audit Trail</div>
+  </nav>
+  <div class="sidebar-footer">
+    <span class="status-dot"></span>All systems operational
+    <div style="margin-top:6px;display:flex;gap:4px;flex-wrap:wrap;">
+      <span class="tool-tag tool-watsonx">Watsonx.ai</span>
+      <span class="tool-tag tool-instana">Instana</span>
+      <span class="tool-tag tool-turbonomic">Turbonomic</span>
+      <span class="tool-tag tool-concert">Concert</span>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="page-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <span class="badge badge-magenta">Watsonx.ai ●</span>
+      <span class="badge badge-green">Instana Live</span>
+      <span class="badge badge-purple">Turbonomic</span>
+      <span class="badge badge-blue">Concert</span>
+      <div class="avatar">DP</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ══ DASHBOARD ══ -->
+    <div id="page-dashboard">
+      <div class="alert-banner">
+        <span class="alert-icon">⚠️</span>
+        <div class="alert-text">
+          <div class="alert-title">Instana Alert — Apache CPU at 91% on apache-prod-01 · 2 SSL certs expiring in 7 days · 3 Critical CVEs detected</div>
+          <div class="alert-sub">Watsonx.ai has suggested fixes for all 3 · IBM Concert correlated root cause · Auto-heal ready</div>
+        </div>
+        <button class="alert-btn" onclick="openModal('apache-cpu')">View Fixes →</button>
+      </div>
+
+      <div class="search-hero">
+        <div class="search-hero-label">⚡ Watsonx.ai — Natural Language Operations</div>
+        <div class="search-hero-title">What problem are you <span>solving today?</span></div>
+        <div class="search-bar">
+          <input class="search-input" id="searchInput" type="text" placeholder="e.g. Apache high CPU, JBoss OOM, SSL cert expiry, CVE-2024-1234, cost spike in prod..." />
+          <button class="search-btn" onclick="doSearch()">🔍 Ask Watsonx.ai</button>
+        </div>
+        <div class="search-tags">
+          <span class="search-tag" onclick="quickSearch('apache high cpu')">Apache High CPU</span>
+          <span class="search-tag" onclick="quickSearch('jboss out of memory')">JBoss OOM</span>
+          <span class="search-tag" onclick="quickSearch('ssl certificate expiry')">SSL Expiry</span>
+          <span class="search-tag" onclick="quickSearch('jboss deployment failed')">JBoss Deploy</span>
+          <span class="search-tag" onclick="quickSearch('cost anomaly detected')">Cost Anomaly</span>
+          <span class="search-tag" onclick="quickSearch('critical cve vulnerability')">CVE Alert</span>
+          <span class="search-tag" onclick="quickSearch('secret rotation needed')">Secret Rotation</span>
+          <span class="search-tag" onclick="quickSearch('pipeline failed jenkins')">Pipeline Failure</span>
+        </div>
+      </div>
+
+      <div class="ai-result" id="aiResult">
+        <div class="ai-result-header">
+          <span class="ai-chip">WATSONX.AI</span>
+          <span class="ai-result-title" id="aiResultTitle"></span>
+        </div>
+        <div class="ai-result-body" id="aiResultBody"></div>
+        <div class="ai-result-steps" id="aiResultSteps"></div>
+        <div class="ai-actions">
+          <button class="btn-primary" onclick="openModal('ai-fix')">▶ Run Automation</button>
+          <button class="btn-secondary" onclick="document.getElementById('aiResult').classList.remove('visible')">Dismiss</button>
+        </div>
+      </div>
+
+      <div class="grid-4">
+        <div class="stat-card" style="border-left:3px solid var(--magenta)">
+          <div class="stat-label">Automations Today</div>
+          <div class="stat-value magenta">47</div>
+          <div class="stat-sub">↑ 12 vs yesterday</div>
+        </div>
+        <div class="stat-card" style="border-left:3px solid var(--green)">
+          <div class="stat-label">Tickets Auto-Cleared</div>
+          <div class="stat-value green">31</div>
+          <div class="stat-sub">79% auto-resolution rate</div>
+        </div>
+        <div class="stat-card" style="border-left:3px solid var(--yellow)">
+          <div class="stat-label">Avg Resolution Time</div>
+          <div class="stat-value yellow">8m</div>
+          <div class="stat-sub">↓ from 47m last week</div>
+        </div>
+        <div class="stat-card" style="border-left:3px solid var(--blue)">
+          <div class="stat-label">Cost Saved (MTD)</div>
+          <div class="stat-value blue">€12.4k</div>
+          <div class="stat-sub">Turbonomic rightsizing</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">Live Automation Status</span><span class="section-link" onclick="showPage('audit')">View all →</span></div>
+          <div class="status-list">
+            <div class="status-item"><div class="status-indicator running"></div><div class="status-info"><div class="status-name">Apache CPU Fix — MaxRequestWorkers Tuned</div><div class="status-meta">apache-prod-01 · Started 1m ago · <span class="tool-tag tool-watsonx">Watsonx.ai</span></div></div><span class="status-badge running">Running</span></div>
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">JBoss JVM Heap Resize — Xmx 4g</div><div class="status-meta">jboss-prod-01 · Completed 8m ago · GitOps PR #1042</div></div><span class="status-badge success">Success</span></div>
+            <div class="status-item"><div class="status-indicator warning"></div><div class="status-info"><div class="status-name">SSL Cert Expiry — api-gateway-01 (7 days)</div><div class="status-meta">Renewal PR #1043 awaiting approval · <span class="tool-tag tool-concert">Concert</span></div></div><span class="status-badge warning">Action Req</span></div>
+            <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">JBoss Deployment v2.4.1 — staging-01</div><div class="status-meta">Rollback triggered · 41m ago · Watsonx.ai diagnosing</div></div><span class="status-badge failed">Failed</span></div>
+            <div class="status-item"><div class="status-indicator pending"></div><div class="status-info"><div class="status-name">Secret Rotation — DB credentials</div><div class="status-meta">Scheduled · Awaiting approval window</div></div><span class="status-badge pending">Pending</span></div>
+          </div>
+        </div>
+
+        <div>
+          <div class="section-header"><span class="section-title">Quick Launch</span><span class="section-link" onclick="showPage('catalog')">Full catalog →</span></div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <div class="auto-card" onclick="openModal('apache-restart')"><div style="display:flex;align-items:center;gap:11px;"><span style="font-size:20px;">🔄</span><div style="flex:1;"><div class="auto-card-name">Apache Server Restart</div><div class="auto-card-desc" style="margin:0;">Graceful restart with session drain</div></div><div class="run-btn">Run ▶</div></div></div>
+            <div class="auto-card" onclick="openModal('jboss-deploy')"><div style="display:flex;align-items:center;gap:11px;"><span style="font-size:20px;">🚀</span><div style="flex:1;"><div class="auto-card-name">JBoss Deploy Rollback</div><div class="auto-card-desc" style="margin:0;">Revert to last stable via Argo CD</div></div><div class="run-btn">Run ▶</div></div></div>
+            <div class="auto-card" onclick="openModal('ssl-check')"><div style="display:flex;align-items:center;gap:11px;"><span style="font-size:20px;">🔐</span><div style="flex:1;"><div class="auto-card-name">SSL Cert Scan & Renew</div><div class="auto-card-desc" style="margin:0;">Check expiry and auto-renew via GitOps</div></div><div class="run-btn">Run ▶</div></div></div>
+            <div class="auto-card" onclick="openModal('secret-rotate')"><div style="display:flex;align-items:center;gap:11px;"><span style="font-size:20px;">🔑</span><div style="flex:1;"><div class="auto-card-name">Rotate Secrets</div><div class="auto-card-desc" style="margin:0;">Watsonx.ai detects & rotates leaked creds</div></div><div class="run-btn">Run ▶</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- IBM Tool Overview -->
+      <div style="margin-bottom:22px;">
+        <div class="section-header"><span class="section-title">IBM AI Tool Integration Status</span></div>
+        <div class="grid-4">
+          <div class="info-card"><div class="info-card-header"><div class="info-card-icon" style="background:rgba(226,0,116,0.08);">🤖</div><div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;">Watsonx.ai</div><div style="font-size:10px;color:var(--green);font-family:'DM Mono',monospace;">● Connected</div></div></div><div style="font-size:11px;color:var(--text-muted);line-height:1.6;">AI search, runbook matching, fix generation, incident correlation. <strong>47 queries</strong> today.</div></div>
+          <div class="info-card"><div class="info-card-header"><div class="info-card-icon" style="background:rgba(0,80,179,0.08);">📡</div><div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;">IBM Instana</div><div style="font-size:10px;color:var(--green);font-family:'DM Mono',monospace;">● Live</div></div></div><div style="font-size:11px;color:var(--text-muted);line-height:1.6;">Real-time APM, alert detection, performance monitoring. <strong>3 active alerts</strong>.</div></div>
+          <div class="info-card"><div class="info-card-header"><div class="info-card-icon" style="background:rgba(107,70,193,0.08);">⚖️</div><div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;">Turbonomic</div><div style="font-size:10px;color:var(--green);font-family:'DM Mono',monospace;">● Active</div></div></div><div style="font-size:11px;color:var(--text-muted);line-height:1.6;">Resource rightsizing, FinOps recommendations. <strong>€12.4k saved</strong> MTD.</div></div>
+          <div class="info-card"><div class="info-card-header"><div class="info-card-icon" style="background:rgba(14,116,144,0.08);">🎯</div><div><div style="font-family:'Syne',sans-serif;font-weight:700;font-size:12px;">IBM Concert</div><div style="font-size:10px;color:var(--green);font-family:'DM Mono',monospace;">● Active</div></div></div><div style="font-size:11px;color:var(--text-muted);line-height:1.6;">Root cause analysis, change risk scoring, dependency mapping. <strong>12 correlations</strong> today.</div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CATALOG ══ -->
+    <div id="page-catalog" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">Automation Catalog</span><select><option>All Categories</option><option>Apache</option><option>JBoss</option><option>Security</option><option>FinOps</option><option>Secrets</option></select></div>
+      <div class="grid-3">
+        <div class="auto-card" onclick="openModal('apache-restart')"><div class="auto-card-icon">🔄</div><div class="auto-card-name">Apache Restart</div><div class="auto-card-desc">Zero-downtime graceful restart with apachectl graceful and health validation.</div><div class="auto-card-footer"><span class="mw-tag">Apache</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card" onclick="openModal('jboss-heap')"><div class="auto-card-icon">🧠</div><div class="auto-card-name">JBoss Heap Resize</div><div class="auto-card-desc">Increase JBoss Xmx in standalone.conf and restart — resolves OutOfMemoryError.</div><div class="auto-card-footer"><span class="mw-tag">JBoss</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card" onclick="openModal('jboss-datasource')"><div class="auto-card-icon">🗄️</div><div class="auto-card-name">JBoss Datasource Fix</div><div class="auto-card-desc">Flush IJ000655 pool exhaustion and increase max-pool-size via JBoss CLI.</div><div class="auto-card-footer"><span class="mw-tag">JBoss</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card" onclick="openModal('apache-cpu')"><div class="auto-card-icon">⚡</div><div class="auto-card-name">Apache CPU Fix</div><div class="auto-card-desc">Reduce MaxRequestWorkers and enable worker recycling — zero downtime reload.</div><div class="auto-card-footer"><span class="mw-tag">Apache</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card" onclick="openModal('ssl-check')"><div class="auto-card-icon">🔐</div><div class="auto-card-name">SSL Cert Renewal</div><div class="auto-card-desc">Scan all middleware for expiry, auto-renew via GitOps pipeline with approval gate.</div><div class="auto-card-footer"><span class="mw-tag">All MW</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card" onclick="openModal('jboss-deploy')"><div class="auto-card-icon">🚀</div><div class="auto-card-name">JBoss Deployment</div><div class="auto-card-desc">Deploy artifact via Argo CD GitOps pipeline with automatic rollback support.</div><div class="auto-card-footer"><span class="mw-tag">JBoss</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card" onclick="openModal('secret-rotate')"><div class="auto-card-icon">🔑</div><div class="auto-card-name">Secret Rotation</div><div class="auto-card-desc">Auto-detect and rotate leaked or expiring secrets via Watsonx.ai with audit trail.</div><div class="auto-card-footer"><span class="mw-tag">Security</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card"><div class="auto-card-icon">💸</div><div class="auto-card-name">VM Rightsizing</div><div class="auto-card-desc">Turbonomic recommendations for underutilized VMs with auto-scale or shutdown.</div><div class="auto-card-footer"><span class="mw-tag">FinOps</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card"><div class="auto-card-icon">🩹</div><div class="auto-card-name">Patch & Upgrade</div><div class="auto-card-desc">Identify latest releases, apply patches with approval gates and rollback support.</div><div class="auto-card-footer"><span class="mw-tag">Patch Mgmt</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card"><div class="auto-card-icon">🛡️</div><div class="auto-card-name">CVE Remediation</div><div class="auto-card-desc">Identify CVEs, map fix versions, and implement with dual approval gates.</div><div class="auto-card-footer"><span class="mw-tag">Security</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card"><div class="auto-card-icon">📸</div><div class="auto-card-name">Config Backup</div><div class="auto-card-desc">Snapshot full middleware config to Git before any change is applied.</div><div class="auto-card-footer"><span class="mw-tag">All MW</span><button class="run-btn">Run ▶</button></div></div>
+        <div class="auto-card"><div class="auto-card-icon">🩺</div><div class="auto-card-name">Health Check Suite</div><div class="auto-card-desc">Full health checks across all middleware — ports, logs, memory, cert status.</div><div class="auto-card-footer"><span class="mw-tag">All MW</span><button class="run-btn">Run ▶</button></div></div>
+      </div>
+    </div>
+
+    <!-- ══ INCIDENT MANAGEMENT ══ -->
+    <div id="page-tickets" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">Incident Management — AI-Powered</span><button class="btn-primary" onclick="autoResolveAll()">🤖 Auto-Resolve All Matched</button></div>
+      <div class="grid-3" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-label">Open Incidents</div><div class="stat-value magenta">12</div><div class="stat-sub">4 AI-matched & ready</div></div>
+        <div class="stat-card"><div class="stat-label">Auto-Resolved Today</div><div class="stat-value green">31</div><div class="stat-sub">79% auto-resolution rate</div></div>
+        <div class="stat-card"><div class="stat-label">Avg Auto-Resolve Time</div><div class="stat-value yellow">4m</div><div class="stat-sub">vs 38m manual</div></div>
+      </div>
+      <div class="ticket-card">
+        <div class="status-header"><span class="section-title">Active Incidents — Watsonx.ai Match Results</span></div>
+        <div class="status-list">
+          <div class="ticket-item" onclick="openModal('apache-cpu')"><span class="ticket-icon">🧠</span><div class="ticket-body"><div class="ticket-title">INC0047821 — Apache CPU high on apache-prod-01 — MaxRequestWorkers exceeded</div><div class="ticket-sub"><span class="tool-tag tool-watsonx">Watsonx.ai</span> match: Apache CPU Fix · Confidence 89% · Root cause from Confluence runbook</div></div><div class="ticket-right"><div class="ticket-status auto">AI Matched</div><div class="ticket-time">2 min ago</div></div></div>
+          <div class="ticket-item" onclick="openModal('jboss-deploy')"><span class="ticket-icon">📨</span><div class="ticket-body"><div class="ticket-title">INC0047819 — JBoss deployment failed on jboss-prod-01 — WFLYCTL error</div><div class="ticket-sub"><span class="tool-tag tool-watsonx">Watsonx.ai</span> match: JBoss Deploy Rollback · Confidence 88% · Wiki solution found</div></div><div class="ticket-right"><div class="ticket-status auto">AI Matched</div><div class="ticket-time">14 min ago</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">🌊</span><div class="ticket-body"><div class="ticket-title">INC0047815 — JBoss OutOfMemoryError on jboss-prod-02 — heap exhausted</div><div class="ticket-sub"><span class="tool-tag tool-watsonx">Watsonx.ai</span> match: JBoss JVM Heap Resize · Confidence 93% · Auto-execution ready</div></div><div class="ticket-right"><div class="ticket-status auto">AI Matched</div><div class="ticket-time">31 min ago</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">🔐</span><div class="ticket-body"><div class="ticket-title">INC0047803 — SSL cert expiring in 7 days on api-gateway-01</div><div class="ticket-sub"><span class="tool-tag tool-concert">Concert</span> correlated · Watsonx.ai match: SSL Cert Renewal · Confidence 99%</div></div><div class="ticket-right"><div class="ticket-status auto">AI Matched</div><div class="ticket-time">1h ago</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">❓</span><div class="ticket-body"><div class="ticket-title">INC0047798 — JBoss admin console unreachable intermittently</div><div class="ticket-sub">Watsonx.ai: No high-confidence match — reading Confluence for manual steps...</div></div><div class="ticket-right"><div class="ticket-status open">Manual</div><div class="ticket-time">2h ago</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">⏳</span><div class="ticket-body"><div class="ticket-title">INC0047791 — Apache returning 502 errors intermittently</div><div class="ticket-sub"><span class="tool-tag tool-instana">Instana</span> trace correlation · Watsonx.ai: Analyzing... 67% confidence on config reload</div></div><div class="ticket-right"><div class="ticket-status pending">Analyzing</div><div class="ticket-time">3h ago</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ GITOPS ══ -->
+    <div id="page-gitops" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">GitOps + AIOps Pipeline</span></div>
+      <div class="gitops-flow">
+        <div class="section-title" style="margin-bottom:4px;">Controlled Autonomous Operations — Every Change via Git</div>
+        <div style="font-size:11.5px;color:var(--text-muted);margin-bottom:16px;">IBM Concert correlates → Watsonx.ai proposes fix → Git PR → Review → Argo CD deploys. Zero direct infra access.</div>
+        <div class="flow-steps" id="flowSteps">
+          <div class="flow-step"><div class="flow-node" id="fn1">📡</div><div class="flow-label">Instana<br>Detects</div></div><div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-node" id="fn2">🎯</div><div class="flow-label">Concert<br>Correlates</div></div><div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-node" id="fn3">🤖</div><div class="flow-label">Watsonx.ai<br>Fix Proposed</div></div><div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-node" id="fn4">📝</div><div class="flow-label">Git PR<br>Created</div></div><div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-node" id="fn5">✅</div><div class="flow-label">Review &<br>Approve</div></div><div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-node" id="fn6">🚀</div><div class="flow-label">Argo CD<br>Deploys</div></div><div class="flow-arrow">→</div>
+          <div class="flow-step"><div class="flow-node" id="fn7">🎫</div><div class="flow-label">Ticket<br>Auto-Closed</div></div>
+        </div>
+        <div style="margin-top:18px;text-align:center;"><button class="btn-primary" onclick="runGitOpsDemo()">▶ Run Live Demo</button></div>
+      </div>
+      <div class="grid-2">
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">Recent Git Proposals</span></div>
+          <div class="status-list">
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">PR #1042 — JVM heap config update</div><div class="status-meta">Merged · apache-prod-01 · by IBM Concert</div></div><span class="status-badge success">Merged</span></div>
+            <div class="status-item"><div class="status-indicator running"></div><div class="status-info"><div class="status-name">PR #1043 — SSL cert renewal config</div><div class="status-meta">Open · api-gateway-01 · Awaiting review</div></div><span class="status-badge running">Open</span></div>
+            <div class="status-item"><div class="status-indicator pending"></div><div class="status-info"><div class="status-name">PR #1044 — JBoss datasource pool increase</div><div class="status-meta">Draft · jboss-prod-02 · by IBM Concert</div></div><span class="status-badge pending">Draft</span></div>
+            <div class="status-item"><div class="status-indicator pending"></div><div class="status-info"><div class="status-name">PR #1045 — Secret rotation DB creds</div><div class="status-meta">Draft · vault-prod · by Watsonx.ai</div></div><span class="status-badge pending">Draft</span></div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">Argo CD Deployments</span></div>
+          <div class="status-list">
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">mw-config/apache-prod-01</div><div class="status-meta">Synced · Healthy · 8m ago</div></div><span class="status-badge success">Synced</span></div>
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">mw-config/jboss-prod-02</div><div class="status-meta">Synced · Healthy · 23m ago</div></div><span class="status-badge success">Synced</span></div>
+            <div class="status-item"><div class="status-indicator running"></div><div class="status-info"><div class="status-name">mw-config/staging-01</div><div class="status-meta">OutOfSync · Progressing</div></div><span class="status-badge running">Syncing</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ MONITORING ══ -->
+    <div id="page-monitoring" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">Live Monitoring — Instana + Turbonomic</span></div>
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-label">Servers Online</div><div class="stat-value green">18/19</div><div class="stat-sub">1 degraded</div></div>
+        <div class="stat-card"><div class="stat-label">Active Alerts</div><div class="stat-value magenta">3</div><div class="stat-sub">2 auto-healing</div></div>
+        <div class="stat-card"><div class="stat-label">Avg JVM Heap</div><div class="stat-value yellow">71%</div><div class="stat-sub">↑ 8% from baseline</div></div>
+        <div class="stat-card"><div class="stat-label">Proactive Fixes</div><div class="stat-value blue">6</div><div class="stat-sub">Prevented today</div></div>
+      </div>
+      <div class="status-card" style="margin-bottom:20px;">
+        <div class="status-header"><span class="section-title">Server Health — All Middleware</span><span class="section-link">Instana Live ●</span></div>
+        <div class="status-list">
+          <div class="status-item"><div class="status-indicator running"></div><div class="status-info"><div class="status-name">apache-prod-01 — Apache 2.4</div><div class="status-meta">CPU: 91% · Workers: 387/400 · Alert Active · <span class="tool-tag tool-instana">Instana</span></div></div><span class="status-badge running">Degraded</span></div>
+          <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">apache-prod-02 — Apache 2.4</div><div class="status-meta">CPU: 34% · Workers: 128/256 · Healthy</div></div><span class="status-badge success">Healthy</span></div>
+          <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">jboss-prod-01 — JBoss EAP 7.4</div><div class="status-meta">Heap: 68% · Threads: 24/60 · Healthy</div></div><span class="status-badge success">Healthy</span></div>
+          <div class="status-item"><div class="status-indicator warning"></div><div class="status-info"><div class="status-name">jboss-prod-02 — JBoss EAP 7.4</div><div class="status-meta">Heap: 91% · OOM Risk · <span class="tool-tag tool-turbonomic">Turbonomic</span> recommends scale-up</div></div><span class="status-badge warning">At Risk</span></div>
+          <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">jboss-prod-03..05 — JBoss cluster</div><div class="status-meta">All healthy · Avg Heap: 52% · Threads: 18/60</div></div><span class="status-badge success">Healthy</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ AI RUNBOOK CHAT ══ -->
+    <div id="page-chatbot" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">AI Runbook Chatbot — Watsonx.ai</span></div>
+      <div class="grid-2">
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">💬 Runbook Assistant</span><span class="tool-tag tool-watsonx" style="font-size:10px;">Watsonx.ai</span></div>
+          <div class="chatbot-messages" id="chatMessages">
+            <div class="chat-msg bot">👋 Hi! I'm your TAAS Runbook Assistant powered by <strong>Watsonx.ai</strong>. I can search Confluence, internal wikis, and runbooks to find solutions for your issues. Also supports <strong>language translation</strong> — just ask in any language!</div>
+            <div class="chat-msg bot">Try asking: <em>"Apache high CPU fix"</em>, <em>"JBoss deployment failed"</em>, <em>"¿Cómo reiniciar JBoss?"</em> or any operational question.</div>
+          </div>
+          <div class="chat-input-row">
+            <input class="chat-input" id="chatInput" type="text" placeholder="Ask about any operational issue..." onkeydown="if(event.key==='Enter')sendChat()">
+            <button class="chat-send-btn" onclick="sendChat()">Send →</button>
+          </div>
+        </div>
+        <div>
+          <div class="section-header"><span class="section-title">Runbook Library</span></div>
+          <div class="status-card">
+            <div class="status-list">
+              <div class="status-item" style="cursor:pointer;" onclick="loadRunbook('apache-cpu')"><div class="status-info"><div class="status-name">Apache High CPU — MaxRequestWorkers</div><div class="status-meta">Confluence · Last updated: 2 days ago · Used 34x</div></div><span class="status-badge success">Verified</span></div>
+              <div class="status-item" style="cursor:pointer;" onclick="loadRunbook('jboss-oom')"><div class="status-info"><div class="status-name">JBoss OOM — JVM Heap Configuration</div><div class="status-meta">Confluence · Last updated: 1 week ago · Used 22x</div></div><span class="status-badge success">Verified</span></div>
+              <div class="status-item" style="cursor:pointer;" onclick="loadRunbook('ssl-cert')"><div class="status-info"><div class="status-name">SSL Certificate Renewal — All MW</div><div class="status-meta">Wiki · Last updated: 3 days ago · Used 18x</div></div><span class="status-badge success">Verified</span></div>
+              <div class="status-item" style="cursor:pointer;" onclick="loadRunbook('jboss-deploy')"><div class="status-info"><div class="status-name">JBoss Deployment Failure — Rollback</div><div class="status-meta">Confluence · Last updated: 4 days ago · Used 15x</div></div><span class="status-badge success">Verified</span></div>
+              <div class="status-item" style="cursor:pointer;"><div class="status-info"><div class="status-name">Apache 403 Forbidden — SELinux Fix</div><div class="status-meta">Wiki · Last updated: 5 days ago · Used 11x</div></div><span class="status-badge info">Draft</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECRETS & CERTS ══ -->
+    <div id="page-secrets" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">Secret & Certificate Management</span><button class="btn-primary btn-sm" onclick="openModal('secret-rotate')">🔑 Rotate Secrets Now</button></div>
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-label">Active Secrets</div><div class="stat-value blue">84</div><div class="stat-sub">In HashiCorp Vault</div></div>
+        <div class="stat-card"><div class="stat-label">Expiring ≤30d</div><div class="stat-value yellow">7</div><div class="stat-sub">2 critical (<7 days)</div></div>
+        <div class="stat-card"><div class="stat-label">Leaks Detected</div><div class="stat-value magenta">2</div><div class="stat-sub">In Git history — fixing</div></div>
+        <div class="stat-card"><div class="stat-label">Auto-Rotated MTD</div><div class="stat-value green">23</div><div class="stat-sub">Zero manual effort</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">🔐 SSL / TLS Certificates</span><span class="tool-tag tool-watsonx">Watsonx.ai</span></div>
+          <div class="status-list">
+            <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">api-gateway-01 — wildcard.tsystems.com</div><div class="status-meta">Expires in 7 days · Auto-renewal PR #1043 created</div></div><span class="sev-critical">7 days</span></div>
+            <div class="status-item"><div class="status-indicator warning"></div><div class="status-info"><div class="status-name">apache-prod-01 — app.tsystems.com</div><div class="status-meta">Expires in 21 days · Watsonx.ai scheduled renewal</div></div><span class="sev-medium">21 days</span></div>
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">jboss-prod-01 — internal.tsystems.com</div><div class="status-meta">Expires in 89 days · Auto-renewal configured</div></div><span class="sev-low">89 days</span></div>
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">jboss-prod-02..05 — cluster certs</div><div class="status-meta">All valid >90 days · Auto-rotation enabled</div></div><span class="sev-low">OK</span></div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">🔑 Secrets Health</span><span class="tool-tag tool-concert">Concert</span></div>
+          <div class="status-list">
+            <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">DB password — jboss-prod DB credentials</div><div class="status-meta">⚠️ Detected in Git commit 3e7f2a — removing & rotating</div></div><span class="sev-critical">Leaked</span></div>
+            <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">API key — External monitoring endpoint</div><div class="status-meta">⚠️ Found in config.properties · Rotating now</div></div><span class="sev-critical">Leaked</span></div>
+            <div class="status-item"><div class="status-indicator warning"></div><div class="status-info"><div class="status-name">AWS access key — prod-deployment account</div><div class="status-meta">Rotation overdue by 14 days · Scheduled for tonight</div></div><span class="sev-high">Overdue</span></div>
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">Service accounts (12) — All environments</div><div class="status-meta">All rotated within policy · Next rotation in 18 days</div></div><span class="sev-low">OK</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ FINOPS ══ -->
+    <div id="page-finops" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">FinOps & Cost Optimization</span><button class="btn-primary btn-sm">📊 Download Cost Report</button></div>
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-label">MTD Cloud Spend</div><div class="stat-value" style="font-size:22px;">€48,200</div><div class="stat-sub">vs €54k budget</div></div>
+        <div class="stat-card"><div class="stat-label">Saved This Month</div><div class="stat-value green">€12.4k</div><div class="stat-sub">Turbonomic rightsizing</div></div>
+        <div class="stat-card"><div class="stat-label">Underutilized VMs</div><div class="stat-value yellow">14</div><div class="stat-sub">Turbonomic identified</div></div>
+        <div class="stat-card"><div class="stat-label">Orphaned Resources</div><div class="stat-value magenta">8</div><div class="stat-sub">Deletion pending approval</div></div>
+      </div>
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">💰 Top Cost Drivers</span><span class="tool-tag tool-turbonomic">Turbonomic</span></div>
+          <div style="padding:16px;">
+            <div class="cost-bar-wrap"><div class="cost-bar-label">Compute (VMs)</div><div class="cost-bar-track"><div class="cost-bar-fill" style="width:72%;background:var(--magenta);"></div></div><div class="cost-bar-value">€34,700</div></div>
+            <div class="cost-bar-wrap"><div class="cost-bar-label">Storage</div><div class="cost-bar-track"><div class="cost-bar-fill" style="width:28%;background:var(--blue);"></div></div><div class="cost-bar-value">€13,500</div></div>
+            <div class="cost-bar-wrap"><div class="cost-bar-label">Networking</div><div class="cost-bar-track"><div class="cost-bar-fill" style="width:12%;background:var(--yellow);"></div></div><div class="cost-bar-value">€5,800</div></div>
+            <div class="cost-bar-wrap"><div class="cost-bar-label">Licenses</div><div class="cost-bar-track"><div class="cost-bar-fill" style="width:8%;background:var(--purple);"></div></div><div class="cost-bar-value">€3,900</div></div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">🤖 AI Recommendations</span><span class="tool-tag tool-turbonomic">Turbonomic</span></div>
+          <div class="status-list">
+            <div class="status-item"><div class="status-indicator warning"></div><div class="status-info"><div class="status-name">Rightsize jboss-dev-03..06 — 4 VMs</div><div class="status-meta">CPU avg 8% · Scale down from 8vCPU → 2vCPU · Save €1,200/mo</div></div><span class="status-badge running">Pending</span></div>
+            <div class="status-item"><div class="status-indicator warning"></div><div class="status-info"><div class="status-name">Shutdown dev VMs 20:00–08:00</div><div class="status-meta">Non-business hours auto-stop · Estimated save €800/mo</div></div><span class="status-badge running">Pending</span></div>
+            <div class="status-item"><div class="status-indicator pending"></div><div class="status-info"><div class="status-name">Remove 8 orphaned storage volumes</div><div class="status-meta">No attachment since 60+ days · Save €340/mo</div></div><span class="status-badge pending">Approval req</span></div>
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">Reserved instance purchase — prod-cluster</div><div class="status-meta">1-year RI vs on-demand · Save €4,200/year</div></div><span class="status-badge success">Approved</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="status-card">
+        <div class="status-header"><span class="section-title">⚠️ Cost Anomaly Alerts</span><span class="tool-tag tool-instana">Instana</span></div>
+        <div class="status-list">
+          <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">Unexpected egress spike — prod-vpc · +340% from baseline</div><div class="status-meta">Instana detected at 03:14 · Likely misconfigured data replication · Watsonx.ai investigating</div></div><span class="sev-critical">Critical</span></div>
+          <div class="status-item"><div class="status-indicator warning"></div><div class="status-info"><div class="status-name">Storage write IOPS spike — jboss-prod-02 · +180%</div><div class="status-meta">Log verbosity increased by recent deployment · Auto-remediation proposed</div></div><span class="sev-medium">Warning</span></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ SECURITY & VULNS ══ -->
+    <div id="page-security" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">Security & Vulnerability Management</span><button class="btn-primary btn-sm">🛡️ Run Full Scan</button></div>
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-label">Critical CVEs</div><div class="stat-value" style="color:var(--red)">3</div><div class="stat-sub">Fix versions identified</div></div>
+        <div class="stat-card"><div class="stat-label">High Severity</div><div class="stat-value" style="color:var(--orange)">12</div><div class="stat-sub">Patch PRs ready</div></div>
+        <div class="stat-card"><div class="stat-label">DDoS Threats</div><div class="stat-value yellow">0</div><div class="stat-sub">Active: No threats</div></div>
+        <div class="stat-card"><div class="stat-label">Public IPs Exposed</div><div class="stat-value magenta">4</div><div class="stat-sub">2 unauthorized flagged</div></div>
+      </div>
+      <div class="status-card" style="margin-bottom:20px;">
+        <div class="status-header"><span class="section-title">🔍 CVE Feed — Active Vulnerabilities</span><span class="tool-tag tool-watsonx">Watsonx.ai</span></div>
+        <div class="status-list">
+          <div class="ticket-item"><span class="ticket-icon">🚨</span><div class="ticket-body"><div class="ticket-title">CVE-2024-38063 — Apache HTTP Server 2.4.59 RCE</div><div class="ticket-sub">Affects: apache-prod-01, apache-prod-02 · Fix: Upgrade to 2.4.61 · PR ready for approval</div></div><div class="ticket-right"><span class="sev-critical">Critical</span><div class="ticket-time">CVSS 9.8</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">⚠️</span><div class="ticket-body"><div class="ticket-title">CVE-2024-45492 — JBoss EAP Deserialization</div><div class="ticket-sub">Affects: jboss-prod-01..03 · Fix: Apply patch KB0012 · Watsonx.ai fix script generated</div></div><div class="ticket-right"><span class="sev-critical">Critical</span><div class="ticket-time">CVSS 8.9</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">⚠️</span><div class="ticket-body"><div class="ticket-title">CVE-2024-23897 — Jenkins CLI Arbitrary File Read</div><div class="ticket-sub">Affects: jenkins-prod-01 · Fix: Upgrade to 2.440.1 LTS · PR #1046 draft</div></div><div class="ticket-right"><span class="sev-critical">Critical</span><div class="ticket-time">CVSS 8.2</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">🔶</span><div class="ticket-body"><div class="ticket-title">CVE-2024-30078 + 9 others — OpenSSL, log4j-related</div><div class="ticket-sub">High severity · Fix versions identified · Batch patch scheduled for maintenance window</div></div><div class="ticket-right"><span class="sev-high">High ×12</span><div class="ticket-time">Scheduled</div></div></div>
+        </div>
+      </div>
+      <div class="grid-2">
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">🌐 Exposed Public IPs</span><span class="tool-tag tool-instana">Instana</span></div>
+          <div class="status-list">
+            <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">52.16.94.231 — Debug port 8080 open</div><div class="status-meta">jboss-prod-02 · Unauthorized exposure · Close immediately</div></div><span class="sev-critical">Unauthorized</span></div>
+            <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">18.134.55.12 — Admin console 9990 open</div><div class="status-meta">jboss-prod-03 · Should be internal only · Firewall fix needed</div></div><span class="sev-critical">Unauthorized</span></div>
+            <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">34.248.10.44 · 52.50.22.8 — Load balancers</div><div class="status-meta">Authorized · WAF protected · Port 443 only</div></div><span class="sev-low">Authorized</span></div>
+          </div>
+        </div>
+        <div class="status-card">
+          <div class="status-header"><span class="section-title">📋 Security Report Summary</span></div>
+          <div style="padding:14px;font-size:12px;color:var(--text-muted);line-height:2;">
+            <div style="display:flex;justify-content:space-between;"><span>Last full scan</span><span style="font-family:'DM Mono',monospace;color:var(--text);">Today 06:00</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Scan coverage</span><span style="font-family:'DM Mono',monospace;color:var(--text);">100% (19/19 hosts)</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>CVEs remediated MTD</span><span style="font-family:'DM Mono',monospace;color:var(--green);">34</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Compliance score</span><span style="font-family:'DM Mono',monospace;color:var(--yellow);">81%</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Next scheduled scan</span><span style="font-family:'DM Mono',monospace;color:var(--text);">Tomorrow 06:00</span></div>
+            <div style="display:flex;justify-content:space-between;"><span>Report sent to owners</span><span style="font-family:'DM Mono',monospace;color:var(--green);">✓ Daily email</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ PATCH MANAGEMENT ══ -->
+    <div id="page-patch" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">Patch & Upgrade Management</span><button class="btn-primary btn-sm">🩹 Scan for Updates</button></div>
+      <div class="grid-4" style="margin-bottom:20px;">
+        <div class="stat-card"><div class="stat-label">Pending Patches</div><div class="stat-value yellow">18</div><div class="stat-sub">Across all environments</div></div>
+        <div class="stat-card"><div class="stat-label">Auto-Applied MTD</div><div class="stat-value green">42</div><div class="stat-sub">Via GitOps pipelines</div></div>
+        <div class="stat-card"><div class="stat-label">Awaiting Approval</div><div class="stat-value magenta">5</div><div class="stat-sub">High-risk changes</div></div>
+        <div class="stat-card"><div class="stat-label">Patch Coverage</div><div class="stat-value blue">87%</div><div class="stat-sub">Up from 71% last month</div></div>
+      </div>
+      <div class="status-card">
+        <div class="status-header"><span class="section-title">📦 Available Updates — AI Prioritized</span><span class="tool-tag tool-watsonx">Watsonx.ai</span></div>
+        <div class="status-list">
+          <div class="ticket-item"><span class="ticket-icon">🚨</span><div class="ticket-body"><div class="ticket-title">Apache 2.4.59 → 2.4.61 — Security patch (CVE-2024-38063)</div><div class="ticket-sub">Affects: apache-prod-01, apache-prod-02 · GitOps PR ready · Approval gate enabled · Zero-downtime upgrade path available</div></div><div class="ticket-right"><span class="sev-critical">Critical</span><div class="ticket-time">Immediate</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">⚠️</span><div class="ticket-body"><div class="ticket-title">JBoss EAP 7.4.14 → 7.4.16 — Cumulative patch</div><div class="ticket-sub">Affects all JBoss nodes · Includes datasource fix + security hardening · Maintenance window: Sat 02:00</div></div><div class="ticket-right"><span class="sev-high">High</span><div class="ticket-time">Sat 02:00</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">🔶</span><div class="ticket-body"><div class="ticket-title">OpenJDK 11.0.22 → 11.0.24 — Performance + security</div><div class="ticket-sub">All JBoss hosts · G1GC improvements · Patch PR #1047 created by Watsonx.ai</div></div><div class="ticket-right"><span class="sev-medium">Medium</span><div class="ticket-time">Next window</div></div></div>
+          <div class="ticket-item"><span class="ticket-icon">🔵</span><div class="ticket-body"><div class="ticket-title">Jenkins LTS 2.426.3 → 2.440.1 — Feature + security</div><div class="ticket-sub">Jenkins prod · Fixes CVE-2024-23897 · Watsonx.ai recommends immediate update</div></div><div class="ticket-right"><span class="sev-high">High</span><div class="ticket-time">This week</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ══ CI/CD PIPELINES ══ -->
+    <div id="page-cicd" class="page-hidden">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:12px;">
+        <div><div style="font-size:19px;font-weight:700;color:var(--text);font-family:'Syne',sans-serif;">⚙️ CI/CD Pipeline Management</div><div style="font-size:12px;color:var(--text-muted);margin-top:3px;">Watsonx.ai monitors failures, analyzes errors, and suggests fixes automatically</div></div>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <span style="font-size:11.5px;font-family:'DM Mono',monospace;padding:5px 12px;border-radius:20px;background:rgba(0,135,90,0.08);color:var(--green);border:1px solid rgba(0,135,90,0.25);">● Jenkins localhost:31000</span>
+          <button class="btn-primary btn-sm" onclick="jTriggerAll()">⚙️ Trigger All</button>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px;">
+        <div class="stat-card" style="border-left:3px solid var(--text-dim)"><div class="stat-label">Total Pipelines</div><div class="stat-value">5</div><div class="stat-sub">Operations</div></div>
+        <div class="stat-card" style="border-left:3px solid var(--blue)"><div class="stat-label">Running</div><div class="stat-value blue" id="jStatRunning">0</div><div class="stat-sub"><span style="width:6px;height:6px;border-radius:50%;background:var(--blue);display:inline-block;animation:pulse 1.5s infinite;margin-right:4px;"></span>In progress</div></div>
+        <div class="stat-card" style="border-left:3px solid var(--green)"><div class="stat-label">Success</div><div class="stat-value green" id="jStatSuccess">0</div><div class="stat-sub">Completed OK</div></div>
+        <div class="stat-card" style="border-left:3px solid var(--red)"><div class="stat-label">Failed</div><div class="stat-value" style="color:var(--red)" id="jStatFailed">0</div><div class="stat-sub">Needs attention</div></div>
+      </div>
+
+      <!-- AI Pipeline Analysis -->
+      <div style="background:#f0f4ff;border:1px solid rgba(0,80,179,0.15);border-left:4px solid var(--blue);border-radius:10px;padding:13px 16px;margin-bottom:18px;font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:11px;">
+        <span style="font-size:17px;">🤖</span>
+        <span><strong style="color:var(--text)">Watsonx.ai Pipeline Watch:</strong> Automatically monitors all pipelines. On failure, it analyzes logs, identifies root cause, suggests a fix, and for known issues — retries the pipeline automatically.</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;margin-bottom:22px;">
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:11px;" onmouseover="this.style.borderColor='rgba(226,0,116,0.25)'" onmouseout="this.style.borderColor='var(--border)'"><div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:8px;background:var(--magenta-soft);display:flex;align-items:center;justify-content:center;font-size:17px;">⚙️</div><div style="flex:1;"><div style="font-size:13.5px;font-weight:700;color:var(--text);">Production</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">prod automation pipeline</div></div><span id="jstat-prod" style="font-size:10.5px;font-family:'DM Mono',monospace;padding:2px 9px;border-radius:20px;background:var(--surface2);color:var(--text-muted);">— Not run</span></div><div style="font-size:10.5px;color:var(--text-muted);font-family:'DM Mono',monospace;background:var(--surface2);padding:5px 9px;border-radius:6px;">http://localhost:31000/job/prod</div><div style="display:flex;gap:7px;"><a href="http://localhost:31000/job/prod" target="_blank" style="text-decoration:none;flex:1;"><button style="width:100%;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--blue);cursor:pointer;font-family:'DM Sans',sans-serif;">↗ Jenkins</button></a><button onclick="jTrigger('prod')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:none;border-radius:7px;background:var(--magenta);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;">▶ Run</button><button onclick="jViewLog('prod')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;">📄 Log</button></div></div>
+
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:11px;" onmouseover="this.style.borderColor='rgba(226,0,116,0.25)'" onmouseout="this.style.borderColor='var(--border)'"><div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:8px;background:var(--magenta-soft);display:flex;align-items:center;justify-content:center;font-size:17px;">⚙️</div><div style="flex:1;"><div style="font-size:13.5px;font-weight:700;color:var(--text);">Stage</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">staging pipeline</div></div><span id="jstat-stage" style="font-size:10.5px;font-family:'DM Mono',monospace;padding:2px 9px;border-radius:20px;background:var(--surface2);color:var(--text-muted);">— Not run</span></div><div style="font-size:10.5px;color:var(--text-muted);font-family:'DM Mono',monospace;background:var(--surface2);padding:5px 9px;border-radius:6px;">http://localhost:31000/job/stage</div><div style="display:flex;gap:7px;"><a href="http://localhost:31000/job/stage" target="_blank" style="text-decoration:none;flex:1;"><button style="width:100%;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--blue);cursor:pointer;font-family:'DM Sans',sans-serif;">↗ Jenkins</button></a><button onclick="jTrigger('stage')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:none;border-radius:7px;background:var(--magenta);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;">▶ Run</button><button onclick="jViewLog('stage')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;">📄 Log</button></div></div>
+
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:11px;" onmouseover="this.style.borderColor='rgba(226,0,116,0.25)'" onmouseout="this.style.borderColor='var(--border)'"><div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:8px;background:var(--magenta-soft);display:flex;align-items:center;justify-content:center;font-size:17px;">⚙️</div><div style="flex:1;"><div style="font-size:13.5px;font-weight:700;color:var(--text);">Dev</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">development pipeline</div></div><span id="jstat-Dev" style="font-size:10.5px;font-family:'DM Mono',monospace;padding:2px 9px;border-radius:20px;background:var(--surface2);color:var(--text-muted);">— Not run</span></div><div style="font-size:10.5px;color:var(--text-muted);font-family:'DM Mono',monospace;background:var(--surface2);padding:5px 9px;border-radius:6px;">http://localhost:31000/job/dev</div><div style="display:flex;gap:7px;"><a href="http://localhost:31000/job/dev" target="_blank" style="text-decoration:none;flex:1;"><button style="width:100%;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--blue);cursor:pointer;font-family:'DM Sans',sans-serif;">↗ Jenkins</button></a><button onclick="jTrigger('Dev')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:none;border-radius:7px;background:var(--magenta);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;">▶ Run</button><button onclick="jViewLog('Dev')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;">📄 Log</button></div></div>
+
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:11px;" onmouseover="this.style.borderColor='rgba(226,0,116,0.25)'" onmouseout="this.style.borderColor='var(--border)'"><div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:8px;background:var(--magenta-soft);display:flex;align-items:center;justify-content:center;font-size:17px;">⚙️</div><div style="flex:1;"><div style="font-size:13.5px;font-weight:700;color:var(--text);">Test</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">test automation</div></div><span id="jstat-Test" style="font-size:10.5px;font-family:'DM Mono',monospace;padding:2px 9px;border-radius:20px;background:var(--surface2);color:var(--text-muted);">— Not run</span></div><div style="font-size:10.5px;color:var(--text-muted);font-family:'DM Mono',monospace;background:var(--surface2);padding:5px 9px;border-radius:6px;">http://localhost:31000/job/test</div><div style="display:flex;gap:7px;"><a href="http://localhost:31000/job/test" target="_blank" style="text-decoration:none;flex:1;"><button style="width:100%;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--blue);cursor:pointer;font-family:'DM Sans',sans-serif;">↗ Jenkins</button></a><button onclick="jTrigger('Test')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:none;border-radius:7px;background:var(--magenta);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;">▶ Run</button><button onclick="jViewLog('Test')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;">📄 Log</button></div></div>
+
+        <div style="background:#fff;border:1px solid var(--border);border-radius:12px;padding:18px;display:flex;flex-direction:column;gap:11px;" onmouseover="this.style.borderColor='rgba(226,0,116,0.25)'" onmouseout="this.style.borderColor='var(--border)'"><div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:8px;background:var(--magenta-soft);display:flex;align-items:center;justify-content:center;font-size:17px;">⚙️</div><div style="flex:1;"><div style="font-size:13.5px;font-weight:700;color:var(--text);">UAT</div><div style="font-size:10.5px;color:var(--text-muted);margin-top:1px;">UAT automation</div></div><span id="jstat-UAT" style="font-size:10.5px;font-family:'DM Mono',monospace;padding:2px 9px;border-radius:20px;background:var(--surface2);color:var(--text-muted);">— Not run</span></div><div style="font-size:10.5px;color:var(--text-muted);font-family:'DM Mono',monospace;background:var(--surface2);padding:5px 9px;border-radius:6px;">http://localhost:31000/job/UAT</div><div style="display:flex;gap:7px;"><a href="http://localhost:31000/job/UAT" target="_blank" style="text-decoration:none;flex:1;"><button style="width:100%;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--blue);cursor:pointer;font-family:'DM Sans',sans-serif;">↗ Jenkins</button></a><button onclick="jTrigger('UAT')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:none;border-radius:7px;background:var(--magenta);color:#fff;cursor:pointer;font-family:'DM Sans',sans-serif;">▶ Run</button><button onclick="jViewLog('UAT')" style="flex:1;padding:7px;font-size:11.5px;font-weight:600;border:1px solid var(--border);border-radius:7px;background:#fff;color:var(--text);cursor:pointer;font-family:'DM Sans',sans-serif;">📄 Log</button></div></div>
+      </div>
+
+      <div class="status-card">
+        <div class="status-header" style="background:var(--surface2);"><span class="section-title">📄 Live Build Log</span><span id="jLogTitle" style="font-size:10.5px;font-family:'DM Mono',monospace;color:var(--text-muted);">Click Run on any pipeline above</span></div>
+        <div style="padding:12px;"><div id="jLiveLog" style="background:#1a2332;border-radius:8px;padding:14px;font-family:'DM Mono',monospace;font-size:11px;color:#00d4aa;line-height:1.9;height:220px;overflow-y:auto;border:1px solid rgba(0,0,0,0.08);"><span style="color:#5a7a6a;">-- Select a pipeline above to view build output --</span></div></div>
+      </div>
+    </div>
+
+    <!-- ══ AUDIT ══ -->
+    <div id="page-audit" class="page-hidden">
+      <div class="section-header" style="margin-bottom:18px;"><span class="section-title" style="font-size:19px;">Audit Trail — Git-Backed & Immutable</span></div>
+      <div class="status-card">
+        <div class="status-header"><span class="section-title">All Automation Events</span><span style="font-size:11px;color:var(--text-muted);font-family:'DM Mono',monospace;">Every action tied to a Git commit</span></div>
+        <div class="status-list">
+          <div class="status-item"><div class="status-indicator running"></div><div class="status-info"><div class="status-name">Apache CPU Fix — apache-prod-01</div><div class="status-meta">Prashant C. · via TAAS Portal · PR #1043 · Running now · <span class="tool-tag tool-watsonx">Watsonx.ai</span></div></div><span class="status-badge running">Running</span></div>
+          <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">JBoss JVM Heap Resize — jboss-prod-01</div><div class="status-meta">Auto-Heal (Instana→Concert→Watsonx.ai→Argo CD) · PR #1042 · 08:14</div></div><span class="status-badge success">Success</span></div>
+          <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">INC0047815 Auto-Closed — JBoss Deploy Rollback</div><div class="status-meta">Watsonx.ai matched runbook · Auto-executed · ServiceNow updated · 07:51</div></div><span class="status-badge success">Success</span></div>
+          <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">Secret Rotation — AWS access keys (4)</div><div class="status-meta">Scheduled · HashiCorp Vault · PR #1040 · 07:00</div></div><span class="status-badge success">Success</span></div>
+          <div class="status-item"><div class="status-indicator success"></div><div class="status-info"><div class="status-name">FinOps — Dev VMs auto-shutdown (6 VMs)</div><div class="status-meta">Turbonomic recommendation · Approved by owner · 20:00 yesterday · Save €120</div></div><span class="status-badge success">Success</span></div>
+          <div class="status-item"><div class="status-indicator failed"></div><div class="status-info"><div class="status-name">JBoss Deployment v2.4.1 — staging-01</div><div class="status-meta">Prashant C. · Rollback triggered · Watsonx.ai analyzing root cause · PR #1039 · 06:23</div></div><span class="status-badge failed">Failed</span></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modal">
+    <div class="modal-title" id="modalTitle"></div>
+    <div class="modal-sub" id="modalSub"></div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="terminal" id="terminal"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal()">Close</button>
+      <button class="btn-primary" id="modalRunBtn" onclick="runAutomation()">▶ Confirm & Run</button>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span style="font-size:17px;">✅</span><div id="toastMsg">Automation completed successfully</div></div>
+
+<script>
+  // ── PAGE ROUTING ──
+  const pages = ['dashboard','catalog','tickets','gitops','monitoring','chatbot','secrets','finops','security','patch','cicd','audit'];
+  const pageTitles = { dashboard:'Dashboard', catalog:'Automation Catalog', tickets:'Incident Management', gitops:'GitOps + AIOps Flow', monitoring:'Live Monitoring', chatbot:'AI Runbook Chatbot', secrets:'Secrets & Certificate Management', finops:'FinOps & Cost Optimization', security:'Security & Vulnerability Management', patch:'Patch & Upgrade Management', cicd:'CI/CD Pipeline Management', audit:'Audit Trail' };
+
+  function showPage(name) {
+    pages.forEach(p => { const el = document.getElementById('page-'+p); if(el) el.classList.add('page-hidden'); });
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    const target = document.getElementById('page-'+name);
+    if(target) target.classList.remove('page-hidden');
+    const titleEl = document.getElementById('pageTitle');
+    if(titleEl && pageTitles[name]) titleEl.textContent = pageTitles[name];
+    document.querySelectorAll('.nav-item').forEach(n => {
+      const oc = n.getAttribute('onclick') || '';
+      if(oc.includes("'"+name+"'") || oc.includes('"'+name+'"')) n.classList.add('active');
+    });
+  }
+
+  // ── AI SEARCH ──
+  const aiAnswers = {
+    'apache high cpu': { title:'Apache High CPU — Resolution Found', body:'Watsonx.ai identified excessive worker thread spawning from misconfigured MaxRequestWorkers (89% confidence). Reducing to 256 with graceful reload resolves with zero downtime.', steps:'1. Check worker threads: ps aux | grep httpd | wc -l\n2. Reduce MaxRequestWorkers from 400 to 256 in httpd.conf\n3. Enable worker recycling: MaxConnectionsPerChild 1000\n4. Zero-downtime reload: apachectl graceful\n5. Monitor CPU with Instana\n6. Verify response times return to baseline' },
+    'jboss out of memory': { title:'JBoss JVM Heap Exhaustion — Resolution Found', body:'Watsonx.ai detected OutOfMemoryError pattern (93% confidence). Increasing -Xmx from 2g to 4g and adding -XX:MaxMetaspaceSize=512m will resolve.', steps:'1. Capture heap: kill -3 $(pgrep -f jboss)\n2. Check: cat /opt/jboss/bin/standalone.conf | grep Xmx\n3. Change -Xmx2g to -Xmx4g in standalone.conf\n4. Add: -XX:MaxMetaspaceSize=512m\n5. Restart JBoss to apply new JVM settings\n6. Monitor heap via Instana after restart\n7. Create Git PR with updated JVM configuration' },
+    'ssl certificate expiry': { title:'SSL Certificate Expiring — Auto-Renewal Ready', body:'Watsonx.ai and Concert detected 2 certificates expiring within 7 days. GitOps PR created for auto-renewal via certbot. Approval gate active.', steps:'1. Scan all certs: openssl x509 -in /etc/ssl/certs/server.crt -noout -dates\n2. Renew via Let\'s Encrypt or internal CA\n3. Update SSLCertificateFile in httpd-ssl.conf\n4. Reload Apache: apachectl graceful\n5. Verify HTTPS: curl -v https://localhost\n6. PR auto-raised — approve in GitOps Flow page' },
+    'jboss deployment failed': { title:'JBoss Deployment Failed — Resolution Found', body:'Watsonx.ai identified classpath conflict in v2.4.1 WAR (88% confidence). Rollback to v2.4.0 is fastest fix. Root cause: duplicate JAR in shared library.', steps:'1. Check: grep WFLYCTL /opt/jboss/standalone/log/server.log\n2. Trigger Argo CD rollback to last known good build\n3. Remove failed artifact: rm app.war.failed\n4. Redeploy v2.4.0 from artifact registry\n5. Monitor server.log for successful deployment\n6. Raise bug for dependency conflict in v2.4.1' },
+    'cost anomaly detected': { title:'Cost Anomaly Detected — Turbonomic Alert', body:'Turbonomic and Instana identified unexpected egress spike of +340% from baseline. Likely misconfigured data replication. Estimated excess cost: €1,200/day if unchecked.', steps:'1. Check egress logs: cat /var/log/network-out.log | grep spike\n2. Identify source VMs with high outbound traffic\n3. Check for misconfigured backup/replication jobs\n4. Suspend offending job for investigation\n5. Apply corrected replication config via GitOps\n6. Alert subscription owner with cost report' },
+    'critical cve vulnerability': { title:'Critical CVE Detected — Immediate Action Required', body:'Watsonx.ai identified CVE-2024-38063 (CVSS 9.8) affecting Apache 2.4.59. Fix version 2.4.61 available. Upgrade PR created with approval gate.', steps:'1. Identify affected hosts: 2 Apache prod nodes\n2. Pull fix version: wget apache-2.4.61.tar.gz\n3. Stop Apache gracefully: apachectl graceful-stop\n4. Install updated packages\n5. Restart and validate: apachectl configtest\n6. Approval gate: requires 2 approvers\n7. Ticket auto-closed post-validation' },
+    'secret rotation needed': { title:'Secret Rotation Required — Watsonx.ai Alert', body:'Watsonx.ai detected 2 secrets leaked in Git history and 1 AWS key overdue for rotation. Initiating immediate rotation workflow via HashiCorp Vault.', steps:'1. Identify leaked secrets in commit history\n2. Revoke leaked credentials immediately\n3. Rotate via HashiCorp Vault: vault write auth/approle/role/myapp\n4. Update all service references to new secrets\n5. Purge from Git history: git filter-repo --path secrets.yaml\n6. Scan codebase: truffleHog --regex --entropy=True\n7. Notify security team and create post-mortem' },
+    'pipeline failed jenkins': { title:'Jenkins Pipeline Failed — Watsonx.ai Analysis', body:'Watsonx.ai detected build failure in staging pipeline. Root cause: dependency conflict in v2.4.1. For known issues, auto-retry is triggered automatically.', steps:'1. Check error log in Jenkins console output\n2. Grep for dependency conflicts in build log\n3. Watsonx.ai: Auto-retry triggered (known issue pattern)\n4. If retry fails: analyze full stack trace\n5. Suggest fix to developer via Slack integration\n6. Update known issues database for future auto-resolution' }
+  };
+
+  function doSearch() {
+    const q = document.getElementById('searchInput').value.trim();
+    if(!q) return;
+    document.getElementById('aiResultTitle').textContent = 'Watsonx.ai is analyzing...';
+    document.getElementById('aiResultBody').textContent = 'Searching runbooks, Confluence, and generating fix...';
+    document.getElementById('aiResultSteps').innerHTML = '';
+    document.getElementById('aiResult').classList.add('visible');
+    setTimeout(() => {
+      const q_lower = q.toLowerCase();
+      const key = Object.keys(aiAnswers).find(k => k.split(' ').some(w => w.length>3 && q_lower.includes(w))) || Object.keys(aiAnswers)[0];
+      const ans = aiAnswers[key];
+      document.getElementById('aiResultTitle').textContent = ans.title;
+      document.getElementById('aiResultBody').textContent = ans.body;
+      const steps = ans.steps.split('\n').filter(Boolean);
+      document.getElementById('aiResultSteps').innerHTML = steps.map((s,i)=>`<div style="padding:5px 0;border-bottom:1px solid var(--border);display:flex;gap:10px;"><span style="color:var(--magenta);font-weight:700;min-width:18px;">${i+1}.</span><span>${s.replace(/^\d+\.\s*/,'')}</span></div>`).join('');
+      document.getElementById('aiResult').scrollIntoView({behavior:'smooth',block:'nearest'});
+    }, 800);
+  }
+
+  function quickSearch(q) { document.getElementById('searchInput').value = q; doSearch(); }
+  document.addEventListener('DOMContentLoaded', () => { document.getElementById('searchInput').addEventListener('keydown', e => { if(e.key==='Enter') doSearch(); }); });
+
+  // ── MODAL ──
+  const modalConfigs = {
+    'apache-restart': { title:'Apache Server Restart', sub:'Target: apache-prod-01 · Estimated time: 2-3 min · Zero downtime graceful reload' },
+    'jboss-deploy': { title:'JBoss Deploy Rollback', sub:'Target: jboss-prod-01 · Rollback via Argo CD · Estimated time: 8 min' },
+    'jboss-heap': { title:'JBoss JVM Heap Resize', sub:'Target: jboss-prod-01 · Xmx 2g → 4g · Via GitOps pipeline' },
+    'apache-cpu': { title:'Apache CPU Fix — Worker Tuning', sub:'Target: apache-prod-01 · MaxRequestWorkers 400→256 · Zero downtime' },
+    'jboss-datasource': { title:'JBoss Datasource Pool Fix', sub:'Target: jboss-prod-01 · Flush pool + increase max-pool-size · No restart needed' },
+    'ssl-check': { title:'SSL Cert Scan & Renewal', sub:'All middleware · certbot auto-renewal · GitOps PR with approval gate' },
+    'secret-rotate': { title:'Secret Rotation — Watsonx.ai', sub:'HashiCorp Vault · Revoke leaked + rotate overdue · Full audit trail' },
+    'ai-fix': { title:'Run AI-Suggested Fix', sub:'Watsonx.ai recommended · Via GitOps pipeline · Full audit trail' },
+  };
+
+  let automationRunning = false;
+  function openModal(type) {
+    const cfg = modalConfigs[type] || { title:'Run Automation', sub:'Execute via GitOps pipeline' };
+    document.getElementById('modalTitle').textContent = cfg.title;
+    document.getElementById('modalSub').textContent = cfg.sub;
+    document.getElementById('progressFill').style.width = '0%';
+    document.getElementById('terminal').innerHTML = '<span style="color:#5a7a6a">$ Ready. Click "Confirm & Run" to execute via GitOps...</span>';
+    document.getElementById('modalRunBtn').style.display = 'inline-flex';
+    document.getElementById('modalRunBtn').textContent = '▶ Confirm & Run';
+    document.getElementById('modalRunBtn').onclick = runAutomation;
+    automationRunning = false;
+    document.getElementById('modalOverlay').classList.add('open');
+  }
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); automationRunning = false; }
+
+  async function runAutomation() {
+    if(automationRunning) return;
+    automationRunning = true;
+    document.getElementById('modalRunBtn').style.display = 'none';
+    const term = document.getElementById('terminal');
+    const prog = document.getElementById('progressFill');
+    const lines = [
+      '$ Connecting to GitOps pipeline...',
+      '$ Watsonx.ai: Fix validated against runbook library',
+      '$ IBM Concert: Change risk score — LOW (87/100)',
+      '$ Creating Git PR #1044...',
+      '$ Argo CD syncing to apache-prod-01...',
+      '$ Health check running...',
+      '$ apachectl graceful — reload complete',
+      '$ Instana: CPU dropped from 91% → 34%',
+      '$ Ticket INC0047821 auto-closed in ServiceNow',
+      '$ Audit log written to Git ✓'
+    ];
+    term.innerHTML = '';
+    lines.forEach((txt, i) => {
+      setTimeout(() => {
+        const col = txt.includes('✓') || txt.includes('complete') || txt.includes('closed') ? '#00d4aa'
+          : txt.includes('LOW') || txt.includes('dropped') ? '#a3e635'
+          : txt.includes('Watsonx') || txt.includes('Concert') || txt.includes('Argo') ? '#b08fff'
+          : '#8ab4a0';
+        term.innerHTML += `<span style="color:${col}">${txt}</span>\n`;
+        prog.style.width = ((i+1)/lines.length*100)+'%';
+        term.scrollTop = term.scrollHeight;
+      }, (i+1)*550);
+    });
+    setTimeout(() => {
+      document.getElementById('modalRunBtn').style.display = 'inline-flex';
+      document.getElementById('modalRunBtn').textContent = '✓ Done — Close';
+      document.getElementById('modalRunBtn').onclick = closeModal;
+      showToast('Automation completed! Git PR created. Ticket auto-closed in ServiceNow.');
+    }, lines.length*550+400);
+  }
+
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 4500);
+  }
+
+  function autoResolveAll() {
+    showToast('🤖 Auto-resolving 4 matched incidents via Watsonx.ai + GitOps...');
+    setTimeout(() => showToast('✅ 4 incidents resolved. ServiceNow auto-updated. Full audit in Git.'), 3500);
+  }
+
+  // ── GITOPS DEMO ──
+  let gitopsStep = 0;
+  function runGitOpsDemo() {
+    const nodes = document.querySelectorAll('[id^="fn"]');
+    nodes.forEach(n => { n.classList.remove('active','done'); });
+    gitopsStep = 0;
+    animateGitOps(nodes);
+  }
+  function animateGitOps(nodes) {
+    if(gitopsStep >= nodes.length) { showToast('✅ Full GitOps + AIOps pipeline completed! Ticket auto-closed.'); return; }
+    if(gitopsStep > 0) nodes[gitopsStep-1].classList.replace('active','done');
+    nodes[gitopsStep].classList.add('active');
+    gitopsStep++;
+    setTimeout(() => animateGitOps(nodes), 900);
+  }
+
+  // ── CHATBOT ──
+  const chatResponses = {
+    'apache': '🔍 **Apache High CPU Fix** (from Confluence runbook):\n\n1. Reduce MaxRequestWorkers from 400 → 256\n2. Enable MaxConnectionsPerChild 1000\n3. Run `apachectl graceful` (zero downtime)\n\nWatsonx.ai confidence: **89%** · Want me to run this automation?',
+    'jboss': '🔍 **JBoss OOM — JVM Heap Fix** (from internal wiki):\n\n1. Edit /opt/jboss/bin/standalone.conf\n2. Change `-Xmx2g` to `-Xmx4g`\n3. Add `-XX:MaxMetaspaceSize=512m`\n4. Restart JBoss\n\nWatsonx.ai confidence: **93%** · Automation ready to run.',
+    'ssl': '🔍 **SSL Certificate Renewal** (auto-detected):\n\n2 certificates expiring within 7 days. GitOps PR #1043 already created for auto-renewal. Click **Approve** in GitOps Flow to proceed.',
+    'secret': '🔍 **Secret Rotation Workflow**:\n\n2 secrets detected in Git history. Immediate rotation recommended:\n\n1. Revoke leaked credentials\n2. Rotate via HashiCorp Vault\n3. Update service references\n4. Purge from Git history\n\nWatsonx.ai has prepared the rotation playbook.',
+    'default': '🤖 I searched the runbook library and Confluence. Here is what I found:\n\n**Recommended Action**: Check Instana for recent alerts related to your query. IBM Concert has correlated 3 similar incidents in the past 24 hours.\n\nTry being more specific — e.g. "Apache high CPU", "JBoss OOM", "SSL expiry", or "secret rotation".'
+  };
+
+  function sendChat() {
+    const input = document.getElementById('chatInput');
+    const msg = input.value.trim();
+    if(!msg) return;
+    const messages = document.getElementById('chatMessages');
+    messages.innerHTML += `<div class="chat-msg user">${msg}</div>`;
+    input.value = '';
+    messages.scrollTop = messages.scrollHeight;
+    setTimeout(() => {
+      const lower = msg.toLowerCase();
+      let resp = chatResponses.default;
+      if(lower.includes('apache') || lower.includes('cpu') || lower.includes('worker')) resp = chatResponses['apache'];
+      else if(lower.includes('jboss') || lower.includes('heap') || lower.includes('memory') || lower.includes('oom')) resp = chatResponses['jboss'];
+      else if(lower.includes('ssl') || lower.includes('cert') || lower.includes('tls')) resp = chatResponses['ssl'];
+      else if(lower.includes('secret') || lower.includes('credential') || lower.includes('password') || lower.includes('key')) resp = chatResponses['secret'];
+      const formatted = resp.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+      messages.innerHTML += `<div class="chat-msg bot">${formatted}</div>`;
+      messages.scrollTop = messages.scrollHeight;
+    }, 900);
+  }
+  document.addEventListener('DOMContentLoaded', () => {
+    const ci = document.getElementById('chatInput');
+    if(ci) ci.addEventListener('keydown', e => { if(e.key==='Enter') sendChat(); });
+  });
+
+  function loadRunbook(type) {
+    const runbooks = {
+      'apache-cpu': 'apache high cpu',
+      'jboss-oom': 'jboss out of memory',
+      'ssl-cert': 'ssl certificate expiry',
+      'jboss-deploy': 'jboss deployment failed'
+    };
+    if(runbooks[type]) {
+      showPage('dashboard');
+      setTimeout(() => quickSearch(runbooks[type]), 200);
+    }
+  }
+
+  // ── JENKINS ──
+  const J_PIPELINES = ['prod','stage','Dev','Test','UAT'];
+
+  function jSetStatus(name, status) {
+    const el = document.getElementById('jstat-'+name);
+    if(!el) return;
+    const cfg = { running:{bg:'rgba(0,80,179,0.1)',color:'var(--blue)',text:'▶ Running'}, success:{bg:'rgba(0,135,90,0.1)',color:'var(--green)',text:'✓ Success'}, failed:{bg:'rgba(192,57,43,0.1)',color:'var(--red)',text:'✗ Failed'} };
+    const s = cfg[status] || {bg:'var(--surface2)',color:'var(--text-muted)',text:'— Not run'};
+    el.style.background = s.bg; el.style.color = s.color; el.textContent = s.text;
+    document.getElementById('jStatRunning').textContent = [...document.querySelectorAll('[id^="jstat-"]')].filter(e=>e.textContent.includes('Running')).length;
+    document.getElementById('jStatSuccess').textContent = [...document.querySelectorAll('[id^="jstat-"]')].filter(e=>e.textContent.includes('Success')).length;
+    document.getElementById('jStatFailed').textContent = [...document.querySelectorAll('[id^="jstat-"]')].filter(e=>e.textContent.includes('Failed')).length;
+  }
+
+  function jShowLog(name, status, buildNum) {
+    const logEl = document.getElementById('jLiveLog');
+    const titleEl = document.getElementById('jLogTitle');
+    if(!logEl) return;
+    if(titleEl) titleEl.textContent = name + (buildNum ? ' — Build #'+buildNum : '');
+    const successLog = [`[Pipeline] Start of Pipeline — ${name}`,'[Pipeline] Stage: Checkout','> git checkout main — OK','[Pipeline] Stage: Watsonx.ai pre-flight check','> Validating environment & risk score... OK','[Pipeline] Stage: Execute','> ansible-playbook '+name.toLowerCase()+'.yml','TASK [Pre-flight health check] *** OK','TASK [Execute automation script] *** OK','TASK [Validate result] *** OK','TASK [Update ServiceNow ticket] *** OK','[Pipeline] Stage: Audit','> Audit log written to Git','> TAAS notification sent','[Pipeline] End of Pipeline — SUCCESS'];
+    const failLog = [`[Pipeline] Start of Pipeline — ${name}`,'[Pipeline] Stage: Checkout','> git checkout main — OK','[Pipeline] Stage: Pre-flight check','[ERROR] Target host unreachable — connection timeout','[Pipeline] Stage: Execute — SKIPPED','[Pipeline] Rollback triggered','> Watsonx.ai: Analyzing failure pattern...','> Known issue detected — scheduling auto-retry','[Pipeline] End of Pipeline — FAILED'];
+    const lines = status==='failed' ? failLog : status==='running' ? successLog.slice(0,9).concat(['> In progress...']) : successLog;
+    logEl.innerHTML = '';
+    lines.forEach((line,i)=>{
+      setTimeout(()=>{
+        const col = line.includes('SUCCESS')||line.includes('OK') ? '#00d4aa' : line.includes('FAIL')||line.includes('ERROR') ? '#ff6b6b' : line.includes('TASK')||line.includes('Stage')||line.includes('Watsonx') ? '#b08fff' : '#8ab4a0';
+        logEl.innerHTML += `<span style="color:${col}">${line}</span>\n`;
+        logEl.scrollTop = logEl.scrollHeight;
+      }, i*80);
+    });
+  }
+
+  async function jTrigger(name) {
+    jSetStatus(name,'running'); jShowLog(name,'running',null); showToast('Triggering '+name+' on Jenkins...');
+    try {
+      const res = await fetch('/api/jenkins/trigger',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({job:name,jenkins_url:'http://localhost:31000'})});
+      if(res.ok){const data=await res.json();const bn=data.build_number||'—';setTimeout(()=>{jSetStatus(name,'success');jShowLog(name,'success',bn);showToast(name+' completed! Build #'+bn);},5000);return;}
+    } catch(e){}
+    setTimeout(()=>{const outcome=Math.random()>0.15?'success':'failed';const mb=Math.floor(Math.random()*50)+1;jSetStatus(name,outcome);jShowLog(name,outcome,mb);showToast(name+' '+outcome+'! Build #'+mb);},5000);
+  }
+
+  function jViewLog(name) { jShowLog(name,'success',null); }
+  function jTriggerAll() { J_PIPELINES.forEach((n,i)=>setTimeout(()=>jTrigger(n),i*800)); showToast('Triggering all '+J_PIPELINES.length+' pipelines...'); }
+</script>
+</body>
+</html>
